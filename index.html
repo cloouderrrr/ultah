@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ucapan Ulang Tahun - Bunga Mekar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0c0c0c, #1a1a2e);
+            color: #fff;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Stage untuk animasi bunga mekar */
+        .flower-stage {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        /* Bunga mawar */
+        .rose {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            transform: scale(0);
+            animation: bloom 4s forwards;
+            animation-delay: 1s;
+        }
+
+        /* Kelopak bunga */
+        .petal {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, #ff0080, #ff4da6);
+            border-radius: 0 100% 0 100%;
+            transform-origin: bottom right;
+            box-shadow: inset -5px -5px 10px rgba(255, 0, 128, 0.3);
+            opacity: 0;
+        }
+
+        /* Daun */
+        .leaf {
+            position: absolute;
+            width: 60px;
+            height: 30px;
+            background: linear-gradient(to right, #00cc66, #33ff99);
+            border-radius: 0 60% 0 60%;
+            transform-origin: bottom;
+            z-index: -1;
+        }
+
+        .leaf.left {
+            bottom: 10px;
+            left: 20px;
+            transform: rotate(-30deg);
+        }
+
+        .leaf.right {
+            bottom: 10px;
+            right: 20px;
+            transform: rotate(30deg) scaleX(-1);
+        }
+
+        /* Batang */
+        .stem {
+            position: absolute;
+            width: 8px;
+            height: 250px;
+            background: linear-gradient(to bottom, #008855, #00aa66);
+            top: 180px;
+            border-radius: 4px;
+            z-index: -2;
+        }
+
+        /* Pesan ulang tahun */
+        .birthday-message {
+            position: absolute;
+            text-align: center;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: message-appear 2s forwards;
+            animation-delay: 5s;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(255, 0, 128, 0.2);
+        }
+
+        .birthday-message h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            color: #ff4da6;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 77, 166, 0.5);
+        }
+
+        .birthday-message p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            color: #f0f0f0;
+        }
+
+        .birthday-message .quote {
+            font-style: italic;
+            color: #ffcc00;
+            margin-top: 20px;
+            font-size: 1.3rem;
+        }
+
+        .birthday-message .signature {
+            margin-top: 25px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: #ff4da6;
+        }
+
+        /* Bintang latar belakang */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        /* Konfetti */
+        .confetti {
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            background-color: var(--color);
+            top: -10px;
+            opacity: 0.8;
+            z-index: 3;
+            border-radius: 50%;
+        }
+
+        /* Tombol musik */
+        .music-control {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 10;
+            background: rgba(255, 77, 166, 0.9);
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 5px 15px rgba(255, 77, 166, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .music-control:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(255, 77, 166, 0.6);
+        }
+
+        /* Instruksi */
+        .instruction {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            color: #aaa;
+            font-size: 0.9rem;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 15px;
+            border-radius: 10px;
+        }
+
+        /* Animasi */
+        @keyframes bloom {
+            0% {
+                transform: scale(0) rotate(0deg);
+            }
+            70% {
+                transform: scale(1.1) rotate(5deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes petal-open {
+            0% {
+                opacity: 0;
+                transform: rotate(0deg) scale(0.3);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(var(--rotate)) scale(1);
+            }
+        }
+
+        @keyframes message-appear {
+            0% {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0.2;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsif */
+        @media (max-width: 768px) {
+            .container {
+                height: 500px;
+            }
+            
+            .rose {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .petal {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .stem {
+                height: 200px;
+                top: 140px;
+            }
+            
+            .birthday-message h1 {
+                font-size: 2.8rem;
+            }
+            
+            .birthday-message p {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .birthday-message h1 {
+                font-size: 2.2rem;
+            }
+            
+            .birthday-message {
+                padding: 20px;
+            }
+            
+            .music-control {
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+            }
+            
+            .instruction {
+                bottom: 20px;
+                left: 20px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Bintang latar belakang -->
+    <div class="stars" id="stars"></div>
+    
+    <!-- Konfeti -->
+    <div id="confetti-container"></div>
+    
+    <!-- Kontainer utama -->
+    <div class="container">
+        <!-- Stage animasi bunga -->
+        <div class="flower-stage">
+            <!-- Batang bunga -->
+            <div class="stem"></div>
+            
+            <!-- Bunga mawar -->
+            <div class="rose" id="rose">
+                <!-- Kelopak bunga akan dibuat dengan JavaScript -->
+            </div>
+            
+            <!-- Daun -->
+            <div class="leaf left"></div>
+            <div class="leaf right"></div>
+        </div>
+        
+        <!-- Pesan ulang tahun -->
+        <div class="birthday-message" id="message">
+            <h1>Selamat Ulang Tahun, Kayla!</h1>
+            <p>Seperti bunga mawar yang mekar dengan indah, semoga hidupmu juga penuh dengan keindahan, kebahagiaan, dan harapan baru.</p>
+            <p>Di tahun ini, semoga setiap kelopak kehidupanmu mekar dengan sempurna, memberikan wangi kebaikan dan warna keceriaan bagi sekelilingmu.</p>
+            <p class="quote">"Hidup adalah taman, dan ulang tahun adalah bunga baru yang mekar di dalamnya."</p>
+            <p class="signature">Untukmu yang spesial, dari Temanmu, Deppal</p>
+        </div>
+    </div>
+    
+    <!-- Tombol kontrol musik -->
+    <button class="music-control" id="musicBtn">
+        <i class="fas fa-music"></i>
+    </button>
+    
+    <!-- Instruksi -->
+    <div class="instruction">
+        <i class="fas fa-info-circle"></i> Klik bunga untuk melihat efek khusus
+    </div>
+    
+    <!-- Audio -->
+    <audio id="birthdayMusic" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-happy-birthday-to-you-443.mp3" type="audio/mpeg">
+        <source src="https://assets.mixkit.co/music/preview/mixkit-happy-birthday-to-you-443.wav" type="audio/wav">
+    </audio>
+
+    <script>
+        // Membuat bintang latar belakang
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            star.style.width = Math.random() * 3 + 1 + 'px';
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+        
+        // Membuat kelopak bunga mawar
+        const rose = document.getElementById('rose');
+        const petalCount = 25; // Jumlah kelopak
+        
+        for (let i = 0; i < petalCount; i++) {
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            
+            // Atur rotasi dan delay animasi untuk setiap kelopak
+            const rotate = (i * 360 / petalCount);
+            const delay = 1.5 + (i * 0.1);
+            
+            petal.style.setProperty('--rotate', `${rotate}deg`);
+            petal.style.animation = `petal-open 1.5s ease-out forwards`;
+            petal.style.animationDelay = `${delay}s`;
+            
+            // Warna gradien berbeda untuk beberapa kelopak
+            if (i < 10) {
+                petal.style.background = 'linear-gradient(45deg, #ff0080, #ff4da6)';
+            } else if (i < 18) {
+                petal.style.background = 'linear-gradient(45deg, #ff4da6, #ff80bf)';
+            } else {
+                petal.style.background = 'linear-gradient(45deg, #ff80bf, #ffb3d9)';
+            }
+            
+            rose.appendChild(petal);
+        }
+        
+        // Membuat efek konfeti setelah bunga mekar
+        function createConfetti() {
+            const confettiContainer = document.getElementById('confetti-container');
+            const colors = ['#ff0080', '#ff4da6', '#ff80bf', '#ffcc00', '#00cc66', '#4d8af0'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.setProperty('--color', colors[Math.floor(Math.random() * colors.length)]);
+                
+                // Posisi acak
+                confetti.style.left = Math.random() * 100 + 'vw';
+                
+                // Ukuran acak
+                const size = Math.random() * 10 + 5;
+                confetti.style.width = size + 'px';
+                confetti.style.height = size + 'px';
+                
+                // Animasi jatuh
+                const animationDuration = Math.random() * 3 + 2;
+                const animationDelay = Math.random() * 2;
+                
+                confetti.style.animation = `fall ${animationDuration}s linear ${animationDelay}s forwards`;
+                
+                // Tambahkan ke container
+                confettiContainer.appendChild(confetti);
+                
+                // Hapus konfeti setelah selesai animasi
+                setTimeout(() => {
+                    if (confetti.parentNode) {
+                        confetti.remove();
+                    }
+                }, (animationDuration + animationDelay) * 1000);
+            }
+        }
+        
+        // Buat konfeti setelah bunga mekar
+        setTimeout(createConfetti, 4000);
+        
+        // Kontrol musik
+        const musicBtn = document.getElementById('musicBtn');
+        const birthdayMusic = document.getElementById('birthdayMusic');
+        let isPlaying = false;
+        
+        musicBtn.addEventListener('click', function() {
+            if (isPlaying) {
+                birthdayMusic.pause();
+                musicBtn.innerHTML = '<i class="fas fa-music"></i>';
+                musicBtn.style.background = 'rgba(255, 77, 166, 0.9)';
+            } else {
+                birthdayMusic.play().catch(e => {
+                    console.log("Autoplay diblokir, silakan klik tombol musik");
+                });
+                musicBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                musicBtn.style.background = 'rgba(0, 204, 102, 0.9)';
+            }
+            isPlaying = !isPlaying;
+        });
+        
+        // Efek interaktif saat mengklik bunga
+        rose.addEventListener('click', function() {
+            // Tambahkan efek gemerlap
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const spark = document.createElement('div');
+                    spark.style.position = 'fixed';
+                    spark.style.width = '10px';
+                    spark.style.height = '10px';
+                    spark.style.backgroundColor = '#ffcc00';
+                    spark.style.borderRadius = '50%';
+                    spark.style.left = (Math.random() * 100) + 'vw';
+                    spark.style.top = (Math.random() * 100) + 'vh';
+                    spark.style.boxShadow = '0 0 10px #ffcc00';
+                    spark.style.zIndex = '5';
+                    document.body.appendChild(spark);
+                    
+                    // Animasi sparkle
+                    spark.animate([
+                        { transform: 'scale(0)', opacity: 1 },
+                        { transform: 'scale(1.5)', opacity: 0.8 },
+                        { transform: 'scale(0)', opacity: 0 }
+                    ], {
+                        duration: 1000,
+                        iterations: 1
+                    });
+                    
+                    // Hapus spark setelah animasi
+                    setTimeout(() => {
+                        if (spark.parentNode) {
+                            spark.remove();
+                        }
+                    }, 1000);
+                }, i * 50);
+            }
+            
+            // Buat lebih banyak konfeti
+            createConfetti();
+        });
+        
+        // Tampilkan pesan setelah bunga mekar
+        setTimeout(() => {
+            const message = document.getElementById('message');
+            message.style.display = 'block';
+            
+            // Tambahkan efek kedip pada pesan
+            setTimeout(() => {
+                message.style.boxShadow = '0 10px 30px rgba(255, 77, 166, 0.4)';
+                setTimeout(() => {
+                    message.style.boxShadow = '0 10px 30px rgba(255, 77, 166, 0.2)';
+                }, 500);
+            }, 500);
+        }, 5000);
+        
+        // Coba putar musik otomatis dengan izin pengguna
+        setTimeout(() => {
+            if (!isPlaying) {
+                birthdayMusic.play().then(() => {
+                    isPlaying = true;
+                    musicBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                    musicBtn.style.background = 'rgba(0, 204, 102, 0.9)';
+                }).catch(e => {
+                    console.log("Autoplay diblokir, menunggu interaksi pengguna");
+                });
+            }
+        }, 2000);
+        
+        // Pesan konsol khusus
+        console.log('%c🌸 Selamat Ulang Tahun! 🌸', 'color: #ff4da6; font-size: 20px; font-weight: bold; text-shadow: 0 0 5px #ff4da6;');
+        console.log('%cSemoga hari ini menjadi awal dari tahun yang penuh dengan kebahagiaan, kesuksesan, dan cinta!', 'color: #ffcc00; font-size: 14px;');
+    </script>
+</body>
+</html>
